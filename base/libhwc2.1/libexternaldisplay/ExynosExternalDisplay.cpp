@@ -565,10 +565,10 @@ void ExynosExternalDisplay::handleHotplugEvent()
                 disable();
                 closeExternalDisplay();
             }
-            hotplug();
-            mDevice->invalidate();
         }
     }
+    hotplug();
+    mDevice->invalidate();
 
     ALOGI("HPD status changed to %s, mDisplayId %d, mDisplayFd %d", mHpdStatus ? "enabled" : "disabled", mDisplayId, mDisplayInterface->getDisplayFd());
 }
