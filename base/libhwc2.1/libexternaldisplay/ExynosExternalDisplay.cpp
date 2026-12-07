@@ -124,7 +124,6 @@ void ExynosExternalDisplay::closeExternalDisplay()
 
     mPlugState = false;
     mResourceManager->distributeResourceSet();
-    mEnabled = false;
     mBlanked = false;
     mSkipFrameCount = SKIP_FRAME_COUNT;
 
@@ -414,7 +413,8 @@ int ExynosExternalDisplay::disable()
         DISPLAY_LOGE("set powermode ioctl failed errno : %d", errno);
         return HWC2_ERROR_UNSUPPORTED;
     }
-
+	
+    mEnabled = false;
     this->mPowerModeState = (hwc2_power_mode_t)HWC_POWER_MODE_OFF;
 
     ALOGI("[ExternalDisplay] %s -", __func__);
