@@ -833,7 +833,21 @@ int32_t ExynosDisplayFbInterface::getDisplayIdentificationData(uint8_t* outPort,
         uint32_t* outDataSize, uint8_t* outData)
 {
     if (outData == NULL) {
-        *outPort = mExynosDisplay->mDisplayId;
+        /* * DisplayId = (manufactureId <<40) | (displayNameHash<<8) | Port
+         * - Port = uint8_t      Encoder Type : Bit7 - DisplayType : 0=Pluggable / 1=BuiltIn / X=Virtual
+         * Bit6 - Pluggable : 0= TMDS Encoder / 1= DPMST / X=Builtin or Virtual
+         * Encoder Index : Bit5~0 -> main : 0x1, cover : 0x2, external : 0x4~
+         */
+        if (mExynosDisplay->mType == HWC_DISPLAY_PRIMARY) {
+            *outPort = 0x80;
+            *outPort |= 1 << mExynosDisplay->mIndex;
+        } else if (mExynosDisplay->mType == HWC_DISPLAY_EXTERNAL) {
+            *outPort = 0;
+            *outPort |= 1 << (mExynosDisplay->mIndex + 2);
+        } else {
+            *outPort = 0;
+        }
+
         if (ioctl(mDisplayFd, EXYNOS_GET_EDID, &mEdidData) < 0){
             ALOGI("%s: display(%d) cannot support EDID info", __func__, mExynosDisplay->mDisplayId);
             mEdidData.size = sizeof(EDID_SAMPLE);
