@@ -1378,6 +1378,31 @@ int32_t ExynosExternalDisplayFbInterface::calVsyncPeriod(v4l2_dv_timings dv_timi
     return result;
 }
 
+int32_t ExynosExternalDisplayFbInterface::setActiveConfig(hwc2_config_t config)
+{
+    if (config >= SUPPORTED_DV_TIMINGS_NUM) {
+        HWC_LOGE(mExternalDisplay, "%s:: Invalid config(%d), mConfigurations(%zu)", __func__, config, mConfigurations.size());
+        return -HWC2_ERROR_BAD_CONFIG;
+    }
+
+    exynos_displayport_data dp_data;
+    memset(&dp_data, 0, sizeof(dp_data));
+    dp_data.timings = dv_timings[config];
+    dp_data.state = dp_data.EXYNOS_DISPLAYPORT_STATE_PRESET;
+
+    if (ioctl(this->mDisplayFd, EXYNOS_SET_DISPLAYPORT_CONFIG, &dp_data) < 0) {
+        HWC_LOGE(mExternalDisplay, "%s fail to send selected config(%u) data, %d",
+                mExternalDisplay->mDisplayName.string(), config, errno);
+        return HWC2_ERROR_BAD_CONFIG;
+    }
+
+    mExternalDisplay->mXres = dv_timings[config].bt.width;
+    mExternalDisplay->mYres = dv_timings[config].bt.height;
+    mExternalDisplay->mVsyncPeriod = calVsyncPeriod(dv_timings[config]);
+
+    return HWC2_ERROR_NONE;
+}
+
 int32_t ExynosExternalDisplayFbInterface::updateHdrCapabilities()
 {
     /* Init member variables */

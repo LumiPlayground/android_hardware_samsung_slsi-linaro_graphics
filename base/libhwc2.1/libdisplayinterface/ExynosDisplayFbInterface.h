@@ -155,6 +155,7 @@ class ExynosExternalDisplayFbInterface: public ExynosDisplayFbInterface {
         virtual int32_t getDisplayAttribute(
                 hwc2_config_t config,
                 int32_t attribute, int32_t* outValue);
+        virtual int32_t setActiveConfig(hwc2_config_t config);
         virtual int32_t updateHdrCapabilities();
     protected:
         int32_t calVsyncPeriod(v4l2_dv_timings dv_timing);
